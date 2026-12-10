@@ -1,0 +1,158 @@
+"""Deterministic demonstrations through the public APIs."""
+from contextlib import contextmanager
+from math import isclose
+from witnesscurrent import (RBF, Sample, ablate_axes, approximate_mmd, bandwidth_study,
+                            cohorts, exemplars, gram, kernel_mixture, linear, localize,
+                            median_bandwidth, mmd, permutation_test, random_features,
+                            standardize_pooled, witness, witness_identity)
+
+
+def fixture():
+    return cohorts(
+        [Sample('a', (0, 0), 'east'), Sample('b', (0, 1), 'east'),
+         Sample('c', (1, 0), 'west'), Sample('d', (1, 1), 'west')],
+        [Sample('e', (3, 0), 'east'), Sample('f', (3, 1), 'east'),
+         Sample('g', (1, 0), 'west'), Sample('h', (1, 1), 'west')],
+    )
+
+
+@contextmanager
+def rejected():
+    """Verify that a demo's invalid input raises ValueError."""
+    try:
+        yield
+    except ValueError:
+        return
+    raise AssertionError('expected ValueError')
+
+
+def demo_statistic():
+    bundle = fixture()
+    matrix = gram(bundle, linear)
+    assert isclose(mmd(matrix, bundle.original, biased=True), 2.25)
+    same = cohorts([Sample('a', (0,)), Sample('b', (1,))],
+                   [Sample('c', (0,)), Sample('d', (1,))])
+    assert mmd(gram(same, linear), same.original) < 0
+    with rejected():
+        mmd(matrix, (0, 0, 2))
+
+
+def demo_exact():
+    bundle = fixture()
+    result = permutation_test(bundle, RBF(1), method='exact')
+    assert result.method == 'exact' and result.assignment_count == len(result.null) == 36
+    assert 0 < result.p_value <= 1
+    large = cohorts([Sample(f'a{i}', (i,)) for i in range(8)],
+                    [Sample(f'b{i}', (i,)) for i in range(8)])
+    with rejected():
+        permutation_test(large, linear, method='exact')
+
+
+def demo_sampled():
+    bundle = fixture()
+    a = permutation_test(bundle, RBF(1), method='sampled', repetitions=17, seed=43)
+    b = permutation_test(bundle, RBF(1), method='sampled', repetitions=17, seed=43)
+    assert a == b and len(a.null) == 17 and 1 / 18 <= a.p_value <= 1
+    with rejected():
+        permutation_test(bundle, RBF(1), repetitions=5001)
+
+
+def demo_witness():
+    bundle = fixture()
+    point = witness(bundle, linear, (2, 1))
+    assert point.value == point.reference_mean - point.candidate_mean == -3
+    result = witness_identity(gram(bundle, linear), bundle.original)
+    assert isclose(result[0], result[1])
+    with rejected():
+        witness(bundle, linear, (1,))
+
+
+def demo_exemplars():
+    bundle = fixture()
+    evidence = exemplars(bundle, RBF(1), 2)
+    assert len({row[0] for row in evidence}) == 2
+    assert abs(evidence[0][2]) >= abs(evidence[1][2])
+    with rejected():
+        exemplars(bundle, RBF(1), 0)
+
+
+def demo_localize():
+    from witnesscurrent.multiplicity import holm
+    original = fixture()
+    bundle = cohorts(original.rows[:4] + (Sample('new', (1, 0), 'rare'),), original.rows[4:])
+    report = localize(bundle, RBF(1), repetitions=36)
+    assert report['rare'] == (None, None)
+    assert report['east'][0].p_value <= report['east'][1]
+    with rejected():
+        holm({'east': -1})
+
+
+def demo_ablate():
+    bundle = fixture()
+    assert ablate_axes(bundle, linear)[0][0] == 0
+    flat = cohorts([Sample('a', (0,)), Sample('b', (1,))],
+                   [Sample('c', (0,)), Sample('d', (1,))])
+    with rejected():
+        ablate_axes(flat, linear)
+
+
+def demo_standardize():
+    bundle = fixture()
+    scaled, (means, scales) = standardize_pooled(bundle)
+    assert means == (1.25, 0.5) and all(s > 0 for s in scales)
+    assert tuple(r.block for r in scaled.rows) == tuple(r.block for r in bundle.rows)
+    assert all(isclose(sum(axis), 0, abs_tol=1e-12) for axis in zip(*(r.vector for r in scaled.rows)))
+    with rejected():
+        cohorts(bundle.rows[:4], bundle.rows[:4])
+
+
+def demo_sensitivity():
+    bundle = fixture()
+    base = median_bandwidth(bundle)
+    report = bandwidth_study(bundle, (0.5, 1, 2), repetitions=36)
+    assert [x[0] for x in report] == [base / 2, base, base * 2]
+    assert {len(result.null) for _, result in report} == {36}
+    kernel = kernel_mixture((RBF(1), RBF(2)), (1, 3))
+    assert kernel((1, 1), (1, 1)) == 1
+    with rejected():
+        kernel_mixture((RBF(1), RBF(2)), (0, 0))
+
+
+def demo_approximate():
+    bundle = fixture()
+    features = random_features(bundle.dimension, 1024, 1, 19)
+    estimate = approximate_mmd(bundle, features)
+    assert estimate == approximate_mmd(bundle, random_features(2, 1024, 1, 19))
+    assert abs(estimate - mmd(gram(bundle, RBF(1)), bundle.original, biased=True)) < 0.06
+    with rejected():
+        approximate_mmd(bundle, random_features(1, 10, 1, 19))
+
+
+DEMOS = {
+    'statistic': demo_statistic,
+    'exact': demo_exact,
+    'sampled': demo_sampled,
+    'witness': demo_witness,
+    'exemplars': demo_exemplars,
+    'localize': demo_localize,
+    'ablate': demo_ablate,
+    'standardize': demo_standardize,
+    'sensitivity': demo_sensitivity,
+    'approximate': demo_approximate,
+}
+
+
+def main():
+    from argparse import ArgumentParser
+
+    parser = ArgumentParser(description='Run one or all deterministic workflow examples.')
+    parser.add_argument('workflow', choices=(*DEMOS, 'all'))
+    selected = parser.parse_args().workflow
+    names = DEMOS.keys() if selected == 'all' else (selected,)
+    for name in names:
+        DEMOS[name]()
+        print(f'{name}: OK')
+
+
+if __name__ == '__main__':
+    main()

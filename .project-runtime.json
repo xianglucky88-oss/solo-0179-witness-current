@@ -1,0 +1,52 @@
+{
+  "project_shape": "library",
+  "language": "Python",
+  "runtime": "Python 3.11.2",
+  "source_extensions": [
+    ".py"
+  ],
+  "build_command": "python3 -m compileall -q witnesscurrent examples",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "statistic",
+      "command": "python3 -m examples.workflows statistic"
+    },
+    {
+      "workflow_id": "exact",
+      "command": "python3 -m examples.workflows exact"
+    },
+    {
+      "workflow_id": "sampled",
+      "command": "python3 -m examples.workflows sampled"
+    },
+    {
+      "workflow_id": "witness",
+      "command": "python3 -m examples.workflows witness"
+    },
+    {
+      "workflow_id": "exemplars",
+      "command": "python3 -m examples.workflows exemplars"
+    },
+    {
+      "workflow_id": "localize",
+      "command": "python3 -m examples.workflows localize"
+    },
+    {
+      "workflow_id": "ablate",
+      "command": "python3 -m examples.workflows ablate"
+    },
+    {
+      "workflow_id": "standardize",
+      "command": "python3 -m examples.workflows standardize"
+    },
+    {
+      "workflow_id": "sensitivity",
+      "command": "python3 -m examples.workflows sensitivity"
+    },
+    {
+      "workflow_id": "approximate",
+      "command": "python3 -m examples.workflows approximate"
+    }
+  ]
+}

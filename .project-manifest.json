@@ -1,0 +1,351 @@
+{
+  "name": "solo-0179-witness-current",
+  "project_shape": "library",
+  "modules": [
+    {
+      "id": "sample",
+      "responsibility": "Sample",
+      "path": "witnesscurrent/sample.py"
+    },
+    {
+      "id": "cohorts",
+      "responsibility": "Cohorts、cohorts",
+      "path": "witnesscurrent/cohorts.py"
+    },
+    {
+      "id": "distance",
+      "responsibility": "squared_distance",
+      "path": "witnesscurrent/distance.py"
+    },
+    {
+      "id": "gaussian",
+      "responsibility": "RBF",
+      "path": "witnesscurrent/gaussian.py"
+    },
+    {
+      "id": "linear",
+      "responsibility": "linear",
+      "path": "witnesscurrent/linear.py"
+    },
+    {
+      "id": "multi_kernel",
+      "responsibility": "kernel_mixture",
+      "path": "witnesscurrent/multi_kernel.py"
+    },
+    {
+      "id": "bandwidth",
+      "responsibility": "median_bandwidth",
+      "path": "witnesscurrent/bandwidth.py"
+    },
+    {
+      "id": "gram",
+      "responsibility": "Gram、gram",
+      "path": "witnesscurrent/gram.py"
+    },
+    {
+      "id": "split",
+      "responsibility": "split",
+      "path": "witnesscurrent/split.py"
+    },
+    {
+      "id": "sums",
+      "responsibility": "within、across",
+      "path": "witnesscurrent/sums.py"
+    },
+    {
+      "id": "mmd",
+      "responsibility": "mmd",
+      "path": "witnesscurrent/mmd.py"
+    },
+    {
+      "id": "blocks",
+      "responsibility": "Stratum、strata",
+      "path": "witnesscurrent/blocks.py"
+    },
+    {
+      "id": "cardinality",
+      "responsibility": "assignment_count",
+      "path": "witnesscurrent/cardinality.py"
+    },
+    {
+      "id": "exact_null",
+      "responsibility": "assignments",
+      "path": "witnesscurrent/exact_null.py"
+    },
+    {
+      "id": "sampled_null",
+      "responsibility": "sampled_assignments",
+      "path": "witnesscurrent/sampled_null.py"
+    },
+    {
+      "id": "null_plan",
+      "responsibility": "NullPlan、plan",
+      "path": "witnesscurrent/null_plan.py"
+    },
+    {
+      "id": "tail",
+      "responsibility": "tail_probability",
+      "path": "witnesscurrent/tail.py"
+    },
+    {
+      "id": "hypothesis",
+      "responsibility": "TestResult、permutation_test",
+      "path": "witnesscurrent/hypothesis.py"
+    },
+    {
+      "id": "witness",
+      "responsibility": "WitnessPoint、witness",
+      "path": "witnesscurrent/witness.py"
+    },
+    {
+      "id": "leave_one",
+      "responsibility": "leave_one",
+      "path": "witnesscurrent/leave_one.py"
+    },
+    {
+      "id": "exemplars",
+      "responsibility": "exemplars",
+      "path": "witnesscurrent/exemplars.py"
+    },
+    {
+      "id": "separation",
+      "responsibility": "witness_identity",
+      "path": "witnesscurrent/separation.py"
+    },
+    {
+      "id": "projection",
+      "responsibility": "project",
+      "path": "witnesscurrent/projection.py"
+    },
+    {
+      "id": "ablation",
+      "responsibility": "ablate_axes",
+      "path": "witnesscurrent/ablation.py"
+    },
+    {
+      "id": "subgroup",
+      "responsibility": "subgroups",
+      "path": "witnesscurrent/subgroup.py"
+    },
+    {
+      "id": "multiplicity",
+      "responsibility": "holm",
+      "path": "witnesscurrent/multiplicity.py"
+    },
+    {
+      "id": "localization",
+      "responsibility": "localize",
+      "path": "witnesscurrent/localization.py"
+    },
+    {
+      "id": "standardize",
+      "responsibility": "standardize_pooled",
+      "path": "witnesscurrent/standardize.py"
+    },
+    {
+      "id": "sensitivity",
+      "responsibility": "bandwidth_study",
+      "path": "witnesscurrent/sensitivity.py"
+    },
+    {
+      "id": "random_features",
+      "responsibility": "RandomFeatures、random_features",
+      "path": "witnesscurrent/random_features.py"
+    },
+    {
+      "id": "approximate",
+      "responsibility": "approximate_mmd",
+      "path": "witnesscurrent/approximate.py"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "statistic",
+      "name": "分解嵌入总体差异",
+      "entry": "examples.workflows.demo_statistic",
+      "module_ids": [
+        "cohorts",
+        "gram",
+        "split",
+        "sums",
+        "mmd",
+        "linear"
+      ],
+      "steps": [
+        "运行确定性场景并核对分解嵌入总体差异",
+        "验证非法或受限输入。重复下标被拒绝"
+      ],
+      "success": "线性有偏差异为 2.25，低样本无偏估计可以为负",
+      "failure": "重复下标被拒绝",
+      "verification": "python3 -m examples.workflows statistic"
+    },
+    {
+      "id": "exact",
+      "name": "枚举可交换分层零分布",
+      "entry": "examples.workflows.demo_exact",
+      "module_ids": [
+        "blocks",
+        "cardinality",
+        "exact_null",
+        "null_plan",
+        "hypothesis",
+        "tail"
+      ],
+      "steps": [
+        "运行确定性场景并核对枚举可交换分层零分布",
+        "验证非法或受限输入。过大的强制精确枚举被预算拒绝"
+      ],
+      "success": "两个 2/4 层恰好产生 36 个标记分配",
+      "failure": "过大的强制精确枚举被预算拒绝",
+      "verification": "python3 -m examples.workflows exact"
+    },
+    {
+      "id": "sampled",
+      "name": "抽样分层零分布",
+      "entry": "examples.workflows.demo_sampled",
+      "module_ids": [
+        "sampled_null",
+        "null_plan",
+        "hypothesis",
+        "tail"
+      ],
+      "steps": [
+        "运行确定性场景并核对抽样分层零分布",
+        "验证非法或受限输入。超限重复次数被拒绝"
+      ],
+      "success": "固定种子和预算产生相同尾部概率与零分布",
+      "failure": "超限重复次数被拒绝",
+      "verification": "python3 -m examples.workflows sampled"
+    },
+    {
+      "id": "witness",
+      "name": "查询两侧核均值与差异",
+      "entry": "examples.workflows.demo_witness",
+      "module_ids": [
+        "gaussian",
+        "gram",
+        "witness",
+        "separation"
+      ],
+      "steps": [
+        "运行确定性场景并核对查询两侧核均值与差异",
+        "验证非法或受限输入。维度错误被拒绝"
+      ],
+      "success": "线性见证在查询点得 -3，总体差异满足经验见证恒等式",
+      "failure": "维度错误被拒绝",
+      "verification": "python3 -m examples.workflows witness"
+    },
+    {
+      "id": "exemplars",
+      "name": "定位留一高贡献样本",
+      "entry": "examples.workflows.demo_exemplars",
+      "module_ids": [
+        "gram",
+        "leave_one",
+        "exemplars"
+      ],
+      "steps": [
+        "运行确定性场景并核对定位留一高贡献样本",
+        "验证非法或受限输入。无效条数被拒绝"
+      ],
+      "success": "返回两条不同的样本证据，绝对见证大小降序",
+      "failure": "无效条数被拒绝",
+      "verification": "python3 -m examples.workflows exemplars"
+    },
+    {
+      "id": "localize",
+      "name": "校正可估计分层的显著性",
+      "entry": "examples.workflows.demo_localize",
+      "module_ids": [
+        "subgroup",
+        "localization",
+        "multiplicity"
+      ],
+      "steps": [
+        "运行确定性场景并核对校正可估计分层的显著性",
+        "验证非法或受限输入。非法 p 值被拒绝"
+      ],
+      "success": "东部有证据，单侧新层显示不可估计",
+      "failure": "非法 p 值被拒绝",
+      "verification": "python3 -m examples.workflows localize"
+    },
+    {
+      "id": "ablate",
+      "name": "按坐标扰动比较差异",
+      "entry": "examples.workflows.demo_ablate",
+      "module_ids": [
+        "projection",
+        "ablation",
+        "mmd"
+      ],
+      "steps": [
+        "运行确定性场景并核对按坐标扰动比较差异",
+        "验证非法或受限输入。单维输入无法再消融"
+      ],
+      "success": "删除第一维使线性差异统计量变化更大",
+      "failure": "单维输入无法再消融",
+      "verification": "python3 -m examples.workflows ablate"
+    },
+    {
+      "id": "standardize",
+      "name": "统一尺度并保留分层",
+      "entry": "examples.workflows.demo_standardize",
+      "module_ids": [
+        "sample",
+        "cohorts",
+        "standardize"
+      ],
+      "steps": [
+        "运行确定性场景并核对统一尺度并保留分层",
+        "验证非法或受限输入。重名样本被拒绝"
+      ],
+      "success": "池化中心归零且块键顺序保留",
+      "failure": "重名样本被拒绝",
+      "verification": "python3 -m examples.workflows standardize"
+    },
+    {
+      "id": "sensitivity",
+      "name": "比较多尺度核统计",
+      "entry": "examples.workflows.demo_sensitivity",
+      "module_ids": [
+        "distance",
+        "bandwidth",
+        "gaussian",
+        "multi_kernel",
+        "sensitivity"
+      ],
+      "steps": [
+        "运行确定性场景并核对比较多尺度核统计",
+        "验证非法或受限输入。全零混合权重被拒绝"
+      ],
+      "success": "同比例带宽扫描保留相同零分布规模，混合核归一化",
+      "failure": "全零混合权重被拒绝",
+      "verification": "python3 -m examples.workflows sensitivity"
+    },
+    {
+      "id": "approximate",
+      "name": "用随机傅里叶映射近似差异",
+      "entry": "examples.workflows.demo_approximate",
+      "module_ids": [
+        "gaussian",
+        "random_features",
+        "approximate"
+      ],
+      "steps": [
+        "运行确定性场景并核对用随机傅里叶映射近似差异",
+        "验证非法或受限输入。不匹配的映射维度被拒绝"
+      ],
+      "success": "固定映射可复现，近似值与精确 RBF 有偏估计相差小于 0.06",
+      "failure": "不匹配的映射维度被拒绝",
+      "verification": "python3 -m examples.workflows approximate"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "组内块交换",
+      "无偏估计负值",
+      "小样本置换",
+      "核带宽与见证分值"
+    ]
+  }
+}

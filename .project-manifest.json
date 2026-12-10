@@ -156,6 +156,16 @@
       "id": "approximate",
       "responsibility": "approximate_mmd",
       "path": "witnesscurrent/approximate.py"
+    },
+    {
+      "id": "kernel_sums",
+      "responsibility": "精确核和及密集或增量更新",
+      "path": "witnesscurrent/kernel_sums.py"
+    },
+    {
+      "id": "joint_inference",
+      "responsibility": "多视图零分布校准和 max-statistic 推断",
+      "path": "witnesscurrent/joint_inference.py"
     }
   ],
   "workflows": [
@@ -338,6 +348,24 @@
       "success": "固定映射可复现，近似值与精确 RBF 有偏估计相差小于 0.06",
       "failure": "不匹配的映射维度被拒绝",
       "verification": "python3 -m examples.workflows approximate"
+    },
+    {
+      "id": "joint_inference",
+      "name": "共享分层置换的多核联合推断",
+      "entry": "examples.workflows.demo_joint_inference",
+      "module_ids": [
+        "kernel_sums",
+        "joint_inference",
+        "null_plan",
+        "tail"
+      ],
+      "steps": [
+        "在同一分层置换空间计算尺度校准的联合及逐视图结果",
+        "拒绝重复视图名，零方差视图不产生虚假显著性"
+      ],
+      "success": "在同一分层置换空间计算尺度校准的联合及逐视图结果",
+      "failure": "拒绝重复视图名，零方差视图不产生虚假显著性",
+      "verification": "python3 -m examples.workflows joint_inference"
     }
   ],
   "complexity": {
@@ -345,7 +373,9 @@
       "组内块交换",
       "无偏估计负值",
       "小样本置换",
-      "核带宽与见证分值"
+      "核带宽与见证分值",
+      "精确核和及密集或增量更新",
+      "多视图零分布校准和 max-statistic 推断"
     ]
   }
 }

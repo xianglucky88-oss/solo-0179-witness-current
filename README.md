@@ -20,6 +20,8 @@ docker run --rm --network none -v "$PWD:/work:ro" -w /work docker.m.daocloud.io/
 
 通过 `import witnesscurrent` 使用库。公开入口为 `ablate_axes`、`approximate_mmd`、`median_bandwidth`、`cohorts`、`exemplars`、`RBF`、`gram`、`permutation_test`、`linear`、`localize`、`mmd`、`kernel_mixture`、`random_features`、`Sample`、`bandwidth_study`、`witness_identity`、`standardize_pooled`、`witness`。
 
+`KernelView` 和 `joint_permutation_test` 将预先指定的核视图放进共享置换空间，在联合全局零假设下给出 max-statistic 调整结果。
+
 | 演示 | 场景 | 正常行为 | 边界行为 |
 | --- | --- | --- | --- |
 | `statistic` | 分解嵌入总体差异 | 线性有偏差异为 2.25，低样本无偏估计可以为负 | 重复下标被拒绝 |
@@ -32,5 +34,6 @@ docker run --rm --network none -v "$PWD:/work:ro" -w /work docker.m.daocloud.io/
 | `standardize` | 统一尺度并保留分层 | 池化中心归零且块键顺序保留 | 重名样本被拒绝 |
 | `sensitivity` | 比较多尺度核统计 | 同比例带宽扫描保留相同零分布规模，混合核归一化 | 全零混合权重被拒绝 |
 | `approximate` | 用随机傅里叶映射近似差异 | 固定映射可复现，近似值与精确 RBF 有偏估计相差小于 0.06 | 不匹配的映射维度被拒绝 |
+| `joint_inference` | 共享分层置换的多核联合推断 | 在同一分层置换空间计算尺度校准的联合及逐视图结果 | 拒绝重复视图名，零方差视图不产生虚假显著性 |
 
 运行单项时把 `all` 换为表中的演示名。输入约束及模块职责见 [PROJECT_SPEC.md](PROJECT_SPEC.md)。

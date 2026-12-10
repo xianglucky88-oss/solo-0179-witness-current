@@ -47,3 +47,11 @@
 | `witnesscurrent/sensitivity.py` | `bandwidth_study` |
 | `witnesscurrent/random_features.py` | `RandomFeatures`、`random_features` |
 | `witnesscurrent/approximate.py` | `approximate_mmd` |
+| `witnesscurrent/kernel_sums.py` | 精确核和及密集或增量更新 |
+| `witnesscurrent/joint_inference.py` | 多视图零分布校准和 max-statistic 推断 |
+
+### 共享分层置换的多核联合推断
+
+`KernelView` 和 `joint_permutation_test` 将预先指定的核视图放进共享置换空间，在联合全局零假设下给出 max-statistic 调整结果。
+
+可运行工作流 `python3 -m examples.workflows joint_inference`。拒绝重复视图名，零方差视图不产生虚假显著性。

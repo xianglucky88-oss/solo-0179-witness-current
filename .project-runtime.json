@@ -47,6 +47,10 @@
     {
       "workflow_id": "approximate",
       "command": "python3 -m examples.workflows approximate"
+    },
+    {
+      "workflow_id": "joint_inference",
+      "command": "python3 -m examples.workflows joint_inference"
     }
   ]
 }

@@ -128,7 +128,23 @@ def demo_approximate():
         approximate_mmd(bundle, random_features(1, 10, 1, 19))
 
 
+def demo_joint_inference():
+    from witnesscurrent import KernelView, RBF, Sample, cohorts, joint_permutation_test
+
+    rows = [Sample(str(i), (value,), str(i % 2)) for i, value in enumerate((0, 1, 0, 2, 3, 5, 6, 7))]
+    bundle = cohorts(rows[:4], rows[4:])
+    views = (KernelView('near', RBF(0.8)), KernelView('wide', RBF(3.0), True),
+             KernelView('constant', lambda left, right: 1.0))
+    result = joint_permutation_test(bundle, views, method='exact')
+    assert result.draws == 36 and len(result.max_null) == 36
+    assert all(row.adjusted >= row.unadjusted for row in result.findings)
+    assert result.findings[-1].statistic == 0 and result.findings[-1].adjusted == 1
+    with rejected():
+        joint_permutation_test(bundle, (views[0], views[0]))
+
+
 DEMOS = {
+    'joint_inference': demo_joint_inference,
     'statistic': demo_statistic,
     'exact': demo_exact,
     'sampled': demo_sampled,

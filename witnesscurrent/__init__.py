@@ -17,3 +17,4 @@ from .sensitivity import bandwidth_study
 from .separation import witness_identity
 from .standardize import standardize_pooled
 from .witness import witness
+from .joint_inference import KernelView, joint_permutation_test

@@ -143,8 +143,69 @@ def demo_joint_inference():
         joint_permutation_test(bundle, (views[0], views[0]))
 
 
+def demo_authorization():
+    from witnesscurrent import (
+        AuthorizationService,
+        PrefixEvidenceRegistry,
+        RBF,
+        Sample,
+        SupplyStation,
+        gram,
+        mmd,
+        stable_random_features,
+    )
+
+    bundle = fixture()
+    exact = mmd(gram(bundle, RBF(1)), bundle.original, biased=True)
+
+    feature_map = stable_random_features(bundle.dimension, 32, 1.0, 20261211)
+    assert abs(feature_map.similarity(bundle.rows[0].vector, bundle.rows[0].vector) - 1.0) <= 1e-9
+
+    shift = (1000.0, -500.0)
+    moved_rows = [
+        Sample(row.key, tuple(value + delta for value, delta in zip(row.vector, shift)), row.block)
+        for row in bundle.rows
+    ]
+    moved_map = stable_random_features(bundle.dimension, 32, 1.0, 20261211)
+    for i in range(len(bundle.rows)):
+        for j in range(i + 1, len(bundle.rows)):
+            before = feature_map.similarity(bundle.rows[i].vector, bundle.rows[j].vector)
+            after = moved_map.similarity(moved_rows[i].vector, moved_rows[j].vector)
+            assert abs(before - after) <= 1e-9
+
+    station_a = SupplyStation('authorization-east', list(bundle.rows[:4]))
+    station_b = SupplyStation('authorization-west', list(bundle.rows[4:]))
+    service = AuthorizationService(
+        station_a, station_b, master_seed=20261211, bandwidth=1.0, feature_count=1
+    )
+    ledger = PrefixEvidenceRegistry(confidence=0.95, target_width=1.0 / 8.0)
+    for authorization_id in range(1, 65_537):
+        observation = service.sample(authorization_id)
+        assert 0.0 <= observation.estimate <= 4.0
+        ledger.receive(observation.authorization_id, observation.estimate)
+
+    final = ledger.report(65_536)
+    assert ledger.conflict_id is None
+    assert final.is_qualified
+    assert final.common_range is not None
+    assert final.common_width <= 1.0 / 8.0
+    assert abs(final.average_estimate - exact) < 0.03
+
+    conflict_ledger = PrefixEvidenceRegistry(confidence=0.95, target_width=1.0 / 8.0)
+    conflict_sequence = [0.0] * 4 + [4.0] * 1311
+    for authorization_id, estimate in enumerate(conflict_sequence, start=1):
+        conflict_ledger.receive(authorization_id, estimate)
+    conflict = conflict_ledger.report(1315)
+    assert conflict_ledger.conflict_id == 1315
+    assert conflict.is_conflicted
+    assert conflict.conflict_interval is not None
+    assert conflict.previous_common_range is not None
+    assert conflict.conflict_interval.intersection(conflict.previous_common_range) is None
+
+
 DEMOS = {
     'joint_inference': demo_joint_inference,
+    'authorization': demo_authorization,
     'statistic': demo_statistic,
     'exact': demo_exact,
     'sampled': demo_sampled,

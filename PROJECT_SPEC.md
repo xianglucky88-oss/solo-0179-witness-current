@@ -45,8 +45,9 @@
 | `witnesscurrent/localization.py` | `localize` |
 | `witnesscurrent/standardize.py` | `standardize_pooled` |
 | `witnesscurrent/sensitivity.py` | `bandwidth_study` |
-| `witnesscurrent/random_features.py` | `RandomFeatures`、`random_features` |
+| `witnesscurrent/random_features.py` | `RandomFeatures`、`StableRandomFeatures`、`random_features`、`random_feature_similarity` |
 | `witnesscurrent/approximate.py` | `approximate_mmd` |
+| `witnesscurrent/authorization.py` | 分站授权采样、`SupplyStation`、`AuthorizationService`、`PrefixEvidenceRegistry`、前缀区间与冲突证据 |
 | `witnesscurrent/kernel_sums.py` | 精确核和及密集或增量更新 |
 | `witnesscurrent/joint_inference.py` | 多视图零分布校准和 max-statistic 推断 |
 

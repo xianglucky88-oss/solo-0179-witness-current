@@ -58,7 +58,8 @@ class RelabeledSums:
                 self._flip(pos)
             self._reference = reference
 
-    def statistic(self, biased):
+    def statistic_parts(self, biased):
+        """Exact statistic as a numerator over a positive common denominator."""
         a, cross, b = self._pairs
         aa, bb = 2 * a, 2 * b
         n, m = self._n, self._m
@@ -73,4 +74,8 @@ class RelabeledSums:
         numerator = (aa * denominator_b * denominator_cross
                      + bb * denominator_a * denominator_cross
                      - 2 * cross * denominator_a * denominator_b)
-        return numerator / (denominator_a * denominator_b * denominator_cross * self._scale)
+        return numerator, denominator_a * denominator_b * denominator_cross * self._scale
+
+    def statistic(self, biased):
+        numerator, denominator = self.statistic_parts(biased)
+        return numerator / denominator

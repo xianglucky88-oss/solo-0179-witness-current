@@ -166,6 +166,26 @@
       "id": "joint_inference",
       "responsibility": "多视图零分布校准和 max-statistic 推断",
       "path": "witnesscurrent/joint_inference.py"
+    },
+    {
+      "id": "residual_eigen",
+      "responsibility": "秩揭示 Jacobi 特征分解与 Gram 最小二乘求解",
+      "path": "witnesscurrent/residual_eigen.py"
+    },
+    {
+      "id": "residual_design",
+      "responsibility": "身份与采集核设计列、Gram 增量聚合与残差拟合",
+      "path": "witnesscurrent/residual_design.py"
+    },
+    {
+      "id": "residual_status",
+      "responsibility": "批处理状态、无信号阈值与梯度回执类型",
+      "path": "witnesscurrent/residual_status.py"
+    },
+    {
+      "id": "residual_federation",
+      "responsibility": "分站联邦去采集条件对齐与按身份回传梯度",
+      "path": "witnesscurrent/residual_federation.py"
     }
   ],
   "workflows": [
@@ -366,6 +386,86 @@
       "success": "在同一分层置换空间计算尺度校准的联合及逐视图结果",
       "failure": "拒绝重复视图名，零方差视图不产生虚假显著性",
       "verification": "python3 -m examples.workflows joint_inference"
+    },
+    {
+      "id": "residual_alignment",
+      "name": "去采集条件剩余相似性对齐与梯度",
+      "entry": "examples.workflows.demo_residual_alignment",
+      "module_ids": ["residual_eigen", "residual_design", "residual_status", "residual_federation"],
+      "steps": ["对齐值匹配集中式 oracle", "有限差分校验按身份回传的原嵌入梯度"],
+      "success": "对齐值与 oracle 一致，解析梯度通过有限差分",
+      "failure": "非法带宽被拒绝",
+      "verification": "python3 -m examples.workflows residual_alignment"
+    },
+    {
+      "id": "residual_repartition",
+      "name": "改分站与改回包顺序一致性",
+      "entry": "examples.workflows.demo_residual_repartition",
+      "module_ids": ["residual_design", "residual_federation"],
+      "steps": ["同一有效批改分站、改序后重算", "对齐与梯度按 1e-6 容差比对"],
+      "success": "状态一致且误差不超过题面容差",
+      "failure": "任一重划结果偏离公开目标",
+      "verification": "python3 -m examples.workflows residual_repartition"
+    },
+    {
+      "id": "residual_equivalence",
+      "name": "等价采集条件表达不变性",
+      "entry": "examples.workflows.demo_residual_equivalence",
+      "module_ids": ["residual_eigen", "residual_federation"],
+      "steps": ["注入零方向、重复方向、改名与非零尺度核", "比对对齐值"],
+      "success": "等价表达给出相同对齐值",
+      "failure": "重名核被拒绝",
+      "verification": "python3 -m examples.workflows residual_equivalence"
+    },
+    {
+      "id": "residual_near_independent",
+      "name": "极接近但独立的采集方向",
+      "entry": "examples.workflows.demo_residual_near_independent",
+      "module_ids": ["residual_eigen", "residual_federation"],
+      "steps": ["构造近线性相关但独立的两核", "校验数值秩均参与解释"],
+      "success": "两独立方向都被保留",
+      "failure": "近独立方向被误判为零方向",
+      "verification": "python3 -m examples.workflows residual_near_independent"
+    },
+    {
+      "id": "residual_not_collected",
+      "name": "回执未收齐",
+      "entry": "examples.workflows.demo_residual_not_collected",
+      "module_ids": ["residual_status", "residual_federation"],
+      "steps": ["删除部分嵌入回执", "确认状态且无对齐值与梯度"],
+      "success": "报告 not_collected",
+      "failure": "缺对角回执同样未收齐",
+      "verification": "python3 -m examples.workflows residual_not_collected"
+    },
+    {
+      "id": "residual_conflict",
+      "name": "证据冲突",
+      "entry": "examples.workflows.demo_residual_conflict",
+      "module_ids": ["residual_status", "residual_federation"],
+      "steps": ["注入不一致的双向回执", "确认冲突状态"],
+      "success": "报告 evidence_conflict",
+      "failure": "嵌入标签证据不符被拒绝",
+      "verification": "python3 -m examples.workflows residual_conflict"
+    },
+    {
+      "id": "residual_no_signal",
+      "name": "无剩余信号",
+      "entry": "examples.workflows.demo_residual_no_signal",
+      "module_ids": ["residual_status", "residual_federation"],
+      "steps": ["构造常数嵌入使残差 RMS 达标", "确认无信号状态"],
+      "success": "报告 no_residual_signal 且不返回对齐值梯度",
+      "failure": "范数比判据分支单独校验",
+      "verification": "python3 -m examples.workflows residual_no_signal"
+    },
+    {
+      "id": "residual_privacy",
+      "name": "隐私边界台账",
+      "entry": "examples.workflows.demo_residual_privacy",
+      "module_ids": ["residual_federation"],
+      "steps": ["检查跨站消息只含逐对标量与差向量", "确认无整批嵌入或完整核矩阵"],
+      "success": "台账消息受限且数量有界",
+      "failure": "出现整批嵌入或完整核矩阵即失败",
+      "verification": "python3 -m examples.workflows residual_privacy"
     }
   ],
   "complexity": {
@@ -375,7 +475,9 @@
       "小样本置换",
       "核带宽与见证分值",
       "精确核和及密集或增量更新",
-      "多视图零分布校准和 max-statistic 推断"
+      "多视图零分布校准和 max-statistic 推断",
+      "秩揭示最小二乘与去采集条件残差",
+      "分站 Gram 聚合与按身份回传梯度"
     ]
   }
 }

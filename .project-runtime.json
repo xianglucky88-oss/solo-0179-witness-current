@@ -51,6 +51,38 @@
     {
       "workflow_id": "joint_inference",
       "command": "python3 -m examples.workflows joint_inference"
+    },
+    {
+      "workflow_id": "residual_alignment",
+      "command": "python3 -m examples.workflows residual_alignment"
+    },
+    {
+      "workflow_id": "residual_repartition",
+      "command": "python3 -m examples.workflows residual_repartition"
+    },
+    {
+      "workflow_id": "residual_equivalence",
+      "command": "python3 -m examples.workflows residual_equivalence"
+    },
+    {
+      "workflow_id": "residual_near_independent",
+      "command": "python3 -m examples.workflows residual_near_independent"
+    },
+    {
+      "workflow_id": "residual_not_collected",
+      "command": "python3 -m examples.workflows residual_not_collected"
+    },
+    {
+      "workflow_id": "residual_conflict",
+      "command": "python3 -m examples.workflows residual_conflict"
+    },
+    {
+      "workflow_id": "residual_no_signal",
+      "command": "python3 -m examples.workflows residual_no_signal"
+    },
+    {
+      "workflow_id": "residual_privacy",
+      "command": "python3 -m examples.workflows residual_privacy"
     }
   ]
 }

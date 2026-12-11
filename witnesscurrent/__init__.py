@@ -18,3 +18,7 @@ from .separation import witness_identity
 from .standardize import standardize_pooled
 from .witness import witness
 from .joint_inference import KernelView, joint_permutation_test
+from .residual_federation import (CollectionKernel, Receipt, StationInput,
+                                  run_batch)
+from .residual_status import (ALIGNED, EVIDENCE_CONFLICT, NO_RESIDUAL_SIGNAL,
+                              NOT_COLLECTED, BatchResult, GradientDelivery)
